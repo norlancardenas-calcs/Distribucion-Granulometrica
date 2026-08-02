@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análisis Granulométrico — Control Metalúrgico HEMCO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <img src="assets/logo-negativo.png" alt="Mineros Nicaragua" class="app-logo">
+    </div>
+    <div class="header-right">
+      <div class="header-title">HEMCO Mineros Nicaragua, S.A.</div>
+      <div class="header-subtitle">Control Metalúrgico — Plantel de Beneficio</div>
+    </div>
+  </header>
+  <div class="header-bar"></div>
+
+  <main class="app-main">
+    <!-- Barra de pasos -->
+    <nav class="stepper" id="stepper">
+      <div class="step active" data-step="1"><span class="step-num">1</span> Rango de mallas</div>
+      <div class="step" data-step="2"><span class="step-num">2</span> Configurar mallas</div>
+      <div class="step" data-step="3"><span class="step-num">3</span> Ingreso de datos</div>
+      <div class="step" data-step="4"><span class="step-num">4</span> Análisis de curva</div>
+      <div class="step" data-step="5"><span class="step-num">5</span> Informe e historial</div>
+    </nav>
+
+    <!-- PASO 1: RANGO DE MALLAS -->
+    <section class="view active" id="view-1">
+      <div class="card">
+        <h2 class="section-title">Selecciona el rango de mallas</h2>
+        <p class="muted">Elige el rango de tamaños de malla disponibles en el laboratorio para esta muestra. La configuración podrá ajustarse en el paso siguiente.</p>
+        <div class="range-grid" id="rangeGrid"></div>
+        <div class="expanded-info" id="expandedInfo" style="display:none;">
+          <h4 id="infoTitle"></h4>
+          <div class="info-columns">
+            <div class="info-box"><div class="info-box-title">Aplicaciones recomendadas</div><ul id="infoList"></ul></div>
+            <div class="info-box"><div class="info-box-title">Rango de partículas</div><div id="infoRange"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="toStep2" disabled>Continuar a configurar mallas</button>
+      </div>
+    </section>
+
+    <!-- PASO 2: CONFIGURAR MALLAS -->
+    <section class="view" id="view-2">
+      <div class="card">
+        <h2 class="section-title">Ajusta las mallas disponibles</h2>
+        <div class="alert" id="alert2"></div>
+        <div class="mesh-columns">
+          <div>
+            <div class="subtitle">Mallas seleccionadas</div>
+            <div id="selectedMeshList" class="mesh-list"></div>
+            <p class="muted small">Mínimo 5 mallas requeridas.</p>
+          </div>
+          <div>
+            <div class="subtitle">Agregar malla</div>
+            <p class="muted small">Solo dentro del rango permitido.</p>
+            <label class="field-label">Designación de malla</label>
+            <input type="text" id="newMeshName" placeholder="Ej: 60, 1/2&quot;, 3mm">
+            <label class="field-label">Abertura en micras (μm)</label>
+            <input type="number" id="newMeshMicras" step="1" min="0" placeholder="Ej: 250">
+            <button class="btn btn-lima" id="addMeshBtn">Agregar malla</button>
+          </div>
+        </div>
+        <div class="summary-inline" id="meshSummary"></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="backTo1">Atrás</button>
+        <button class="btn btn-primary" id="toStep3">Continuar a ingreso de datos</button>
+      </div>
+    </section>
+
+    <!-- PASO 3: INGRESO DE DATOS -->
+    <section class="view" id="view-3">
+      <div class="card">
+        <h2 class="section-title">Información de muestra</h2>
+        <div class="form-grid">
+          <div><label class="field-label">ID de muestra</label><input type="text" id="sampleId" placeholder="Ej: HEM-2025-001"></div>
+          <div><label class="field-label">Fecha de análisis</label><input type="date" id="analysisDate"></div>
+          <div><label class="field-label">Operador</label><input type="text" id="operator" placeholder="Nombre completo"></div>
+          <div><label class="field-label">Tipo de aplicación</label>
+            <select id="application"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tara-card">
+        <div class="subtitle">Peso total de muestra procesada (TARA)</div>
+        <div class="form-grid">
+          <div><label class="field-label">TARA (g)</label><input type="number" id="taraInput" step="0.1" min="0" placeholder="Ej: 500"></div>
+          <div class="muted small" style="align-self:end;">El peso retenido total se cuantifica internamente para el cálculo del fondo.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Datos de tamizado</h2>
+        <div class="order-note"><span>&#8595;</span> Orden descendente: de la malla más gruesa a la más fina</div>
+        <div class="alert" id="alert3"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th>N.º Malla</th><th>Abertura (μm)</th><th>Masa Retenida (g)</th>
+              <th>% Retenido</th><th>% Pasante Acum.</th><th>Validación</th>
+            </tr></thead>
+            <tbody id="sieveTableBody"></tbody>
+            <tfoot><tr class="fondo-row">
+              <td colspan="2"><strong>FONDO (Pasante Final)</strong></td>
+              <td id="fondoMasa">0.00</td><td id="fondoPct">0.00</td><td>0.00</td><td id="fondoVal">-</td>
+            </tr></tfoot>
+          </table>
+        </div>
+        <div class="summary-cards">
+          <div class="summary-card"><div class="sc-label">Masa total ingresada</div><div class="sc-value" id="scTotal">0.00</div><div class="sc-unit">g</div></div>
+          <div class="summary-card"><div class="sc-label">Cierre de balance</div><div class="sc-value" id="scBalance">0.00</div><div class="sc-unit">%</div></div>
+          <div class="summary-card"><div class="sc-label">Estado</div><div class="sc-value sc-status" id="scStatus">Pendiente</div><div class="sc-unit">-</div></div>
+        </div>
+        <div class="balance-msg" id="balanceMsg"></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="backTo2">Atrás</button>
+        <button class="btn btn-primary" id="toStep4" disabled>Continuar a análisis de curva</button>
+      </div>
+    </section>
+
+    <!-- PASO 4: ANÁLISIS DE CURVA -->
+    <section class="view" id="view-4">
+      <div class="card">
+        <h2 class="section-title">Curva de distribución granulométrica</h2>
+        <div class="axis-note"><span>&#8592;</span> Tamaño en orden decreciente: partícula gruesa (izquierda) hacia fina (derecha)</div>
+        <div class="chart-box"><canvas id="granChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Parámetros de ajuste de modelos</h2>
+        <div class="model-grid">
+          <div class="model-card" id="ggsCard">
+            <div class="model-head"><span class="model-name">Gates-Gaudin-Schuhmann (GGS)</span><span class="rec-badge" id="ggsBadge" hidden>Recomendado</span></div>
+            <div class="prow"><span>Módulo de tamaño (k)</span><b id="ggsK">–</b></div>
+            <div class="prow"><span>Módulo de distribución (m)</span><b id="ggsM">–</b></div>
+            <div class="prow"><span>Coeficiente R²</span><b id="ggsR2">–</b></div>
+            <div class="p80-box"><div class="p80-label">P80 estimado</div><div class="p80-value" id="ggsP80">–</div></div>
+          </div>
+          <div class="model-card" id="rrCard">
+            <div class="model-head"><span class="model-name">Rosin-Rammler (RR)</span><span class="rec-badge" id="rrBadge" hidden>Recomendado</span></div>
+            <div class="prow"><span>Tamaño característico (d')</span><b id="rrD">–</b></div>
+            <div class="prow"><span>Módulo de uniformidad (n)</span><b id="rrN">–</b></div>
+            <div class="prow"><span>Coeficiente R²</span><b id="rrR2">–</b></div>
+            <div class="p80-box"><div class="p80-label">P80 estimado</div><div class="p80-value" id="rrP80">–</div></div>
+          </div>
+        </div>
+        <div class="conclusion" id="conclusion"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Cálculos opcionales</h2>
+        <label class="checkbox-row"><input type="checkbox" id="applyLimit"> Aplicar rango de aceptación de P80 (límite permisible)</label>
+        <div class="opt-config" id="limitConfig" hidden>
+          <div class="form-grid">
+            <div><label class="field-label">P80 mínimo (μm)</label><input type="number" id="p80Min" step="1"></div>
+            <div><label class="field-label">P80 máximo (μm)</label><input type="number" id="p80Max" step="1"></div>
+          </div>
+          <div class="limit-result" id="limitResult" hidden></div>
+        </div>
+        <label class="checkbox-row" style="margin-top:12px;"><input type="checkbox" id="applyPercentiles"> Calcular percentiles característicos (D10, D30, D50, D60, D90, Cu, Cc)</label>
+        <div class="opt-config" id="percentilesBox" hidden>
+          <div class="table-wrap">
+            <table class="data-table compact"><thead><tr>
+              <th>D10</th><th>D30</th><th>D50</th><th>D60</th><th>D90</th><th>Cu</th><th>Cc</th>
+            </tr></thead><tbody><tr id="percRow"></tr></tbody></table>
+          </div>
+          <p class="muted small">Cálculo opcional, no reglamentario. Cu: coeficiente de uniformidad. Cc: coeficiente de curvatura.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="backTo3">Atrás</button>
+        <button class="btn btn-primary" id="toStep5">Continuar a informe</button>
+      </div>
+    </section>
+
+    <!-- PASO 5: INFORME E HISTORIAL -->
+    <section class="view" id="view-5">
+      <div class="card">
+        <h2 class="section-title">Generar informe y guardar en historial</h2>
+        <div class="report-summary" id="reportSummary"></div>
+        <div class="actions" style="margin-top:16px;">
+          <button class="btn btn-primary" id="downloadPdf">Descargar informe PDF</button>
+          <button class="btn btn-lima" id="saveHistory">Guardar en historial (Google Sheets)</button>
+        </div>
+        <div class="alert" id="alert5" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Configuración de conexión</h2>
+        <p class="muted small">URL del despliegue de Google Apps Script. Se guarda en este navegador. Consulta el README para obtenerla.</p>
+        <label class="field-label">URL del Web App (Apps Script)</label>
+        <input type="text" id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        <button class="btn btn-secondary" id="saveUrl" style="margin-top:10px;">Guardar URL</button>
+      </div>
+
+      <div class="card">
+        <div class="history-head">
+          <h2 class="section-title" style="margin:0;">Historial de análisis</h2>
+          <button class="btn btn-secondary btn-sm" id="refreshHistory">Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table"><thead><tr>
+            <th>Fecha</th><th>ID Muestra</th><th>Rango</th><th>TARA (g)</th>
+            <th>P80 (μm)</th><th>Modelo</th><th>Estado</th>
+          </tr></thead><tbody id="historyBody"><tr><td colspan="7" class="muted" style="text-align:center;">Sin registros cargados.</td></tr></tbody></table>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="newAnalysis">Nuevo análisis</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Sistema de Análisis Granulométrico — Control Metalúrgico HEMCO
+  </footer>
+
+  <!-- Librerías externas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <!-- Módulos de la app -->
+  <script src="js/data.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
